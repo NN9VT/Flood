@@ -43,7 +43,7 @@ button,input{font-size:18px;padding:10px 16px;border-radius:8px;border:0}
 </div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
-const VER='ver9.1b';
+const VER='ver9.4';
 const $=i=>document.getElementById(i);$('v').textContent=VER;
 const RLEN=32.5,RIV=37.5,RL=22,SPD=5.9,T=1378,GAME_T=1080,N=48,NX=80,CS=10,HX=400,HZ=240,clamp=(v,a=-1,b=1)=>Math.max(a,Math.min(b,v)),cix=v=>Math.floor((v+HX)/CS),ciz=v=>Math.floor((v+HZ)/CS);
 function rng(s){return()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
@@ -93,9 +93,9 @@ function build(){
    if(y<2||y>45||(y>=20&&y<=27)||x<7||x>73)break;rd(x,y)}}
  for(const b0 of[19,28]){let i=7;while(i<=73){const op=R()<.4,ln=op?2+(R()*5|0):4+(R()*9|0),ty=R()<.35?1:2;for(let q=0;q<ln&&i<=73;q++,i++){if(op)rd(i,b0);else BKT[i*N+b0]=ty}}}
  for(const[b0,sg]of[[19,-1],[28,1]])for(let i=10;i<=72;i+=7+(R()*5|0)){const ln=5+(R()*8|0);for(let y=0;y<ln;y++)rd(i,b0+sg*y)}
- for(let i=0;i<NX;i++)for(let j=0;j<N;j++){if(RD[i*N+j]||i<=6||i>=74||j<2||j>45||(j>=20&&j<=27)||HL.some(h=>Math.hypot(-HX+(i+.5)*CS-h[0],-HZ+(j+.5)*CS-h[1])<50))continue;if(BKT[i*N+j]==1){HH[i*N+j]=4+R()*6;continue}let nr=0;
+ for(let i=0;i<NX;i++)for(let j=0;j<N;j++){if(RD[i*N+j]||i<=6||i>=74||j<2||j>45||(j>=20&&j<=27)||HL.some(h=>Math.hypot(-HX+(i+.5)*CS-h[0],-HZ+(j+.5)*CS-h[1])<50))continue;if(BKT[i*N+j]==1){HH[i*N+j]=(4+R()*6)*.75;continue}let nr=0;
   for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++){const x=i+a,y=j+b;if(x>=0&&x<NX&&y>=0&&y<N&&RD[x*N+y])nr=1}
-  if(R()<(nr?.9:.55))HH[i*N+j]=4+R()*7}
+  if(R()<(nr?.9:.55))HH[i*N+j]=(4+R()*7)*.75}
  {const ok=(i,j)=>i>=0&&i<NX&&j>=0&&j<N&&!(j>=20&&j<=27&&i!=bc),
    fl=()=>{const c=new Int8Array(NX*N),q=[8*N+8];c[q[0]]=1;for(let h=0;h<q.length;h++){const i=q[h]/N|0,j=q[h]%N;for(const[a,b]of dirs){const x=i+a,y=j+b,k=x*N+y;if(ok(x,y)&&!HH[k]&&!c[k]){c[k]=1;q.push(k)}}}return c};
   for(let it=0;it<400;it++){const c=fl();let s=-1;for(let k=0;k<NX*N;k++)if(RD[k]&&!c[k]&&ok(k/N|0,k%N)){s=k;break}if(s<0)break;
@@ -198,13 +198,14 @@ function tieOld(){if(!go||end||me.dead)return;
    LKT[lb]=bi;o.t=bi}
   return}
  if(me.tie>=0){me.tie=-1;0;return}if(!me.ring){0;return}if(LKS[id]){0;return}let b=-1,bd=5;TR2.forEach((t,i)=>{const q=Math.hypot(t.x-me.x,t.z-me.z);if(q<bd){bd=q;b=i}});if(b>=0)me.tie=b;}
+function RB(z){return clamp(1-(Math.abs(z)-RIV-12)/24,0,1)}
 function pfar(z){return 1-.88*clamp((Math.abs(z)-RIV)/110,0,1)}
 function sl(d){return d<=0?0:d<.95?.35*d/.95:d<1.75?.35+.55*(d-.95)/.8:1}
-function bestT(){let b=null,bd=1e9;for(const k in others){const o=others[k];if(o.d||o.s||o.r||o.tr||o.trap)continue;const dx=o.x-me.x,dz=o.z-me.z,dd=Math.hypot(dx,dz);if(dd>RLEN||dd<.1)continue;let df=Math.atan2(dx,dz)-yaw;df=Math.abs(Math.atan2(Math.sin(df),Math.cos(df)));if(df>1.25)continue;if(dd<bd){bd=dd;b=k}}return b}
+function bestT(){let b=null,bd=1e9;for(const k in others){const o=others[k];if(o.d||o.s||o.r||o.tr||o.trap||o.rtop)continue;const dx=o.x-me.x,dz=o.z-me.z,dd=Math.hypot(dx,dz);if(dd>RLEN||dd<.1)continue;let df=Math.atan2(dx,dz)-yaw;df=Math.abs(Math.atan2(Math.sin(df),Math.cos(df)));if(df>1.25)continue;if(dd<bd){bd=dd;b=k}}return b}
 let FL=null;
 let AIM=false,aimT=0,AIMR=null,AIML=null;
 function aimPt(){const dist=5+(RLEN-5)*clamp((pitch+.6)/1.2,0,1);return[me.x+Math.sin(yaw)*dist,me.z+Math.cos(yaw)*dist]}
-function aimTarget(px,pz){let b=null,bd=4;for(const k in others){const o=others[k];if(o.d||o.s||o.r||o.tr||o.trap)continue;if(Math.hypot(o.x-me.x,o.z-me.z)>RLEN)continue;const dd=Math.hypot(o.x-px,o.z-pz);if(dd<bd){bd=dd;b=k}}return b}
+function aimTarget(px,pz){let b=null,bd=4;for(const k in others){const o=others[k];if(o.d||o.s||o.r||o.tr||o.trap||o.rtop)continue;if(Math.hypot(o.x-me.x,o.z-me.z)>RLEN)continue;const dd=Math.hypot(o.x-px,o.z-pz);if(dd<bd){bd=dd;b=k}}return b}
 function aimFrame(dt){aimT+=dt;const[px,pz]=aimPt();if(!AIMR){AIMR=new THREE.Mesh(new THREE.RingGeometry(.9,1.25,28),new THREE.MeshBasicMaterial({color:0xffe21a,transparent:true,opacity:.85,side:THREE.DoubleSide,depthTest:false,depthWrite:false}));AIMR.rotation.x=-Math.PI/2;AIMR.renderOrder=10;AIMR.frustumCulled=false;sc.add(AIMR);AIML=rp()}
  const gy=Math.max(H(px,pz),Lw-.013*Math.max(0,Math.abs(pz)-RIV))+.12,k=aimTarget(px,pz);AIMR.visible=true;AIMR.position.set(px,gy,pz);AIMR.scale.setScalar(1+.12*Math.sin(performance.now()/160));AIMR.material.color.setHex(k?0x4cff7a:0xffe21a);
  setLine(AIML,me.x,me.y+1.4,me.z,px,gy,pz);return k}
@@ -215,7 +216,7 @@ function throwAt(k){const o=others[k],d0=Math.hypot(o.x-me.x,o.z-me.z),T_=Math.m
 function throwPt(px,pz){const d0=Math.hypot(px-me.x,pz-me.z),T_=Math.max(.4,d0/20),ey=Math.max(H(px,pz),Lw-.013*Math.max(0,Math.abs(pz)-RIV))+.6;const m=ringMesh(.68,.13);sc.add(m);
  FL={k:null,m,sx:me.x,sy:me.y+1.4,sz:me.z,ex:px,ey,ez:pz,t:0,T:T_,h:Math.min(4,d0*.12),ph:1};me.ring=false;me.tie=-1}
 function aimEnd(){if(!AIM)return;const t=aimT;AIM=false;aimHide();if(!go||end||me.dead||!me.ring||FL||me.tie>=0)return;
- if(t<.25){const k=bestT();if(!k){say('Không có mục tiêu',1500);return}throwAt(k);return}
+ if(t<.25){const k=bestT();if(!k)return;throwAt(k);return}
  const[px,pz]=aimPt(),k=aimTarget(px,pz);if(k)throwAt(k);else throwPt(px,pz)}
 function endMsg(){return me.s?'Bạn đã tới nơi an toàn':'Thật không may, bạn đã không thể vượt qua cơn lũ!'}
 let FM=null,FOAM=[],BEAM=null,BM_=null,BMS=[],rdn=0,sirOn=false,lgtOn=false;const FD=new THREE.Object3D();
@@ -232,7 +233,7 @@ let GIFTMAX=1+(Math.random()*2|0),giftN=0,KS={k:null,st:'idle',t:0,sp:0,bud:0,di
 function findHouse(o){const ci=cix(o.x),cj=ciz(o.z);let b=null,bd=1e9;for(let i=ci-4;i<=ci+4;i++)for(let j=cj-4;j<=cj+4;j++){if(i<0||j<0||i>=NX||j>=N||!HH[i*N+j]||(j>=20&&j<=27))continue;const ax=-HX+(i+.5)*CS,az=-HZ+(j+.5)*CS,dd=Math.hypot(ax-o.x,az-o.z);if(dd<bd){bd=dd;b=[ax,az,HH[i*N+j]]}}return b}
 function direct(tt){
  if(trapped<TRAPN&&tt>=nextEv&&tt<T*.75){
-  const c=Object.keys(others).filter(k=>{const o=others[k],dd=Math.hypot(o.x-me.x,o.z-me.z);return o.bot&&!o.d&&!o.s&&!o.trap&&!LKS[k]&&(o.fol||0)<5&&dd>70&&dd<300&&dep(o.x,o.z,Lw)<.95&&findHouse(o)});
+  const c=Object.keys(others).filter(k=>{const o=others[k],dd=Math.hypot(o.x-me.x,o.z-me.z);return o.bot&&!o.d&&!o.s&&!o.trap&&!o.rtop&&!LKS[k]&&(o.fol||0)<5&&dd>70&&dd<300&&dep(o.x,o.z,Lw)<.95&&findHouse(o)});
   if(c.length){const cn=c.filter(q=>nearNum(others[q])),pool=cn.length?cn:c,k=pool[Math.random()*pool.length|0],o=others[k],h=nearNum(o)||findHouse(o);o.tr=false;o.trap={ax:h[0],az:h[1],roof:Hg(h[0],h[1])+h[2],pr:0,dur:5+Math.random()*5,dx:0,dz:0};o.trapRun=0;trapped++;nextEv=tt+60+Math.random()*60}
   else nextEv=tt+20}}
 function kissOK(q,o,dt,L){if(KS.did||KS.st!=='idle'||PA||end||me.dead)return false;
@@ -327,7 +328,7 @@ function srTex(){if(SRT)return SRT;const cv=document.createElement('canvas');cv.
 function ringRange(k){return 100*(1-.4*k)}
 function soundRing(x,y,z){if(Math.hypot(x-me.x,z-me.z)>ringRange(0)+20)return;SR.push({x,y,z,t:0,m:null})}
 function ringTick(dt,k){
- for(const q in others){const p=others[q];if(p.trap&&p.inH&&!p.d){p.rgT=(p.rgT||0)-dt;if(p.rgT<=0){p.rgT=3.2+Math.random()*.8;soundRing(p.x,(p.trap.roof||p.y)+6.4,p.z)}}}
+ for(const q in others){const p=others[q];if(((p.trap&&p.inH)||(p.rtop&&!p.rtop.flw))&&!p.d){p.rgT=(p.rgT||0)-dt;if(p.rgT<=0){p.rgT=3.2+Math.random()*.8;soundRing(p.x,p.rtop?p.rtop.ry+3.2:(p.trap.roof||p.y)+6.4,p.z)}}}
  const R=ringRange(k);
  for(let i=SR.length-1;i>=0;i--){const r=SR[i];r.t+=dt;const u=r.t/1.5,d=Math.hypot(r.x-me.x,r.z-me.z),vis=clamp((R-d)/30,0,1);
   if(u>=1||(vis<=0&&u>.3)){if(r.m){sc.remove(r.m);r.m.material.dispose()}SR.splice(i,1);continue}
@@ -352,19 +353,18 @@ function seeLight(o,bd){if(!(FLT&&FLH))return false;const dx=o.x-me.x,dz=o.z-me.
  for(let q=4;q<bd;q+=4){if(hh(me.x+dx*q/bd,me.z+dz*q/bd)>0)return false}return true}
 function shelterWalk(o,dt){if(!o.sp){o.sp=[379+Math.random()*12,146.5+Math.random()*7];o.lk=Math.random()<.5;o.lo=Math.atan2(o.sp[0]-385,o.sp[1]-150)+(Math.random()-.5)*.8}
  const dx=o.sp[0]-o.x,dz=o.sp[1]-o.z,dd=Math.hypot(dx,dz);if(dd>.4){const s=3.2*dt;o.x+=dx/dd*Math.min(s,dd);o.z+=dz/dd*Math.min(s,dd);o.ry=Math.atan2(dx,dz)}else if(o.lk)o.ry=o.lo;o.y=H(o.x,o.z);o.f=0}
-function botAI(q,o,dt,L,k){if(o.d)return;if(o.s){shelterWalk(o,dt);return}
+function botAI(q,o,dt,L,k){if(o.d)return;if(o.rtop){roofDan(q,o,dt,L);return}if(o.s){shelterWalk(o,dt);return}
   if(o.trap&&o.inH){trapTick(q,o,dt,L);return}
   if(KS.st==='idle'&&kissOK(q,o,dt,L)){KS.k=q;KS.st='go';KS.t=0;KS.did=true;KS.bud=Math.hypot(me.x-o.x,me.z-o.z)+12;KS.ph=Math.random()<.5?'pre':'go';KS.pt=1.5+Math.random()*1.5}
   if(KS.k===q&&(KS.st==='go'||KS.st==='kiss')&&kissTick(o,dt,L))return;
  if(o.dgIn>0){o.dgIn-=dt;if(o.dgIn<=0)o.dgT=.8}if(o.dgT>0){o.dgT-=dt;o.z=clamp(o.z+o.dgd*7*dt,-RIV-1,RIV+3);o.pa=null;return}
- const bx_=me.x-o.x,bz_=me.z-o.z,bd=Math.hypot(bx_,bz_),db=dep(o.x,o.z,L),sfb=Math.max(0,1-sl(db)*(o.r?.2:1));
- const pb=db>=.95?(Math.abs(o.z)<RIV&&H(o.x,o.z)<0?Math.min(28,3.2*db):db*(1.2+2.2*k)*pfar(o.z)*((o.mvt||0)>0?.25+.5*Math.max(0,-(o.mux||0)):1)):0;o.mvt=Math.max(0,(o.mvt||0)-dt);o.x-=pb*(LKS[q]?.4:1)*dt;if(pb>0)col(o);
+ const bx_=me.x-o.x,bz_=me.z-o.z,bd=Math.hypot(bx_,bz_),db=dep(o.x,o.z,L),sfb=Math.max((Math.abs(o.z)<RIV&&H(o.x,o.z)<0)?0:.55*(1-RB(o.z))*(db>.3?1:0),1-sl(db)*(o.r?.2:1));
+ const pb=db>=.95?(Math.abs(o.z)<RIV&&H(o.x,o.z)<0?Math.min(28,3.2*db):db*(1.2+2.2*k)*RB(o.z)*((o.mvt||0)>0?.25+.5*Math.max(0,-(o.mux||0)):1)):0;o.mvt=Math.max(0,(o.mvt||0)-dt);o.x-=pb*(LKS[q]?.4:1)*dt;if(pb>0)col(o);
  o.f=db>=1.2?1:0;o.y=db>=1.2?L-.013*Math.max(0,Math.abs(o.z)-RIV)-1.2:H(o.x,o.z);
- o.dw=db>=1.75?(o.dw||0)+dt:Math.max(0,(o.dw||0)-dt*.5);
- if(o.dw>150){o.d=true;botsDead++;say('😢 Một người dân đã chết đuối!',2500);delete LKS[q];delete LKT[q];return}
+ if(o.x<-392){o.d=true;botsDead++;say('😢 Một người dân đã bị cuốn xuống hạ lưu!',2500);delete LKS[q];delete LKT[q];return}
  if(Math.hypot(o.x-385,o.z-150)<22&&db<.95){o.s=true;delete LKS[q];delete LKT[q];return}
  if(seeLight(o,bd))o.seen=12;else if(o.seen>0)o.seen-=dt;
- if(o.tr){if(o.help||db>=.95)o.tr=false;else{o.trT-=dt*(bd<4?3:1);if(o.trT<=0){o.tr=false;o.fol=0}}}
+ if(o.tr){if(o.help||db>=.95)o.tr=false;else{o.trT-=dt*(bd<4?3:1)*(catNear(o)?1.5:1);if(o.trT<=0){o.tr=false;o.fol=0}}}
  if(o.tr)return;
  if(o.trap&&!o.inH){if(LKS[q])o.trap=null;else{o.trapRun+=dt;if(Math.hypot(o.trap.ax-o.x,o.trap.az-o.z)<=7||o.trapRun>45){trapEnter(o);return}}}
  if(o.help){o.helpT-=dt;if(o.helpT<=0){o.help=false;o.mk.material.fog=true;o.mk.material.needsUpdate=true}
@@ -516,13 +516,35 @@ function aMove(a,tx,tz,sp,dt,L,swim){const dx=tx-a.x,dz=tz-a.z,dd=Math.hypot(dx,
  if(!swim){const ok=(x,z)=>!(hh(x,z)||dep(x,z,L)>.3);if(!ok(nx,nz)){if(ok(nx,a.z))nz=a.z;else if(ok(a.x,nz))nx=a.x;else{a.wt=0;return}}}
  const ox=a.x,oz=a.z;a.x=nx;a.z=nz;col(a);a.sp=Math.hypot(a.x-ox,a.z-oz)/Math.max(dt,.001)>sp*.3?sp:0;a.ry+=(((Math.atan2(dx,dz)-a.ry+Math.PI*3)%(Math.PI*2))-Math.PI)*Math.min(1,dt*8);a.ry=Math.atan2(Math.sin(a.ry),Math.cos(a.ry))}
 function canSee(a){const dx=me.x-a.x,dz=me.z-a.z,dd=Math.hypot(dx,dz);for(let q=4;q<dd;q+=4)if(hh(a.x+dx*q/dd,a.z+dz*q/dd))return false;return true}
+function catNear(o){for(const a of ANI)if(!a.dog&&!a.hid&&Math.hypot(a.x-o.x,a.z-o.z)<12)return true;return false}
+function roofCell(x,z){const i=cix(x),j=ciz(z);return(i>=0&&j>=0&&i<NX&&j<N&&HH[i*N+j])?[i,j]:null}
+function aClimb(a,i,j,x,z){const c=roofCell(x,z);if(c&&c[0]===i&&c[1]===j){a.x=x;a.z=z}else{a.x=-HX+(i+.5)*CS;a.z=-HZ+(j+.5)*CS}a.roof=true;a.ri=i;a.rj=j;a.roofY=roofY(i,j)}
+function aDrop(a,tx,tz){dropOff(a,tx,tz);a.roof=false;a.y=H(a.x,a.z)}
+function climbWant(a,dp,L){if(a.roof)return true;
+ if(a.fol&&me.roof&&!me.dead&&Math.hypot(a.x-me.x,a.z-me.z)<25){aClimb(a,me.ri,me.rj,me.x-Math.sin(me.ry)*1.5,me.z-Math.cos(me.ry)*1.5);return true}
+ if(a.pet){const ow=others[a.owner];if(ow&&ow.rtop&&Math.hypot(a.x-ow.x,a.z-ow.z)<25){aClimb(a,ow.rtop.i,ow.rtop.j,ow.x-1.2,ow.z);return true}return false}
+ if(!a.fol&&!a.go&&!a.home&&dp>.6){const ci=cix(a.x),cj=ciz(a.z);let best=null;
+  for(let i=ci-2;i<=ci+2;i++)for(let j=cj-2;j<=cj+2;j++){if(i<0||j<0||i>=NX||j>=N||!HH[i*N+j]||(j>=20&&j<=27))continue;const cx=-HX+(i+.5)*CS,cz=-HZ+(j+.5)*CS,ry=roofY(i,j),S=L-.013*Math.max(0,Math.abs(cz)-RIV),d=Math.hypot(cx-a.x,cz-a.z);if(ry-S<=2&&ry-S>=.3&&(!best||d<best.d))best={i,j,cx,cz,d}}
+  if(best){aClimb(a,best.i,best.j,best.cx+(Math.random()-.5)*4,best.cz+(Math.random()-.5)*4);return true}}
+ return false}
+function aRoofWalk(a,tx,tz,sp,dt){const dx=tx-a.x,dz=tz-a.z,dd=Math.hypot(dx,dz);a.sp=0;if(dd<.25)return;const st=Math.min(dd,sp*dt),nx=a.x+dx/dd*st,nz=a.z+dz/dd*st,ci=cix(nx),cj=ciz(nz);
+ if(ci!==a.ri||cj!==a.rj){if(ci<0||cj<0||ci>=NX||cj>=N||!HH[ci*N+cj])return;const ry=roofY(ci,cj);if(ry-a.roofY>2.5)return;a.ri=ci;a.rj=cj;a.roofY=ry}
+ a.x=nx;a.z=nz;a.sp=sp;a.ry=Math.atan2(dx,dz)}
+function roofLogic(a,dt,L){const ow=a.pet?others[a.owner]:null;let tx=null,tz=null,sp=1.2;
+ if(a.fol&&me.roof&&!me.dead){tx=me.x-Math.sin(me.ry)*1.8;tz=me.z-Math.cos(me.ry)*1.8;const dd=Math.hypot(tx-a.x,tz-a.z);sp=dd>3?Math.min(5,1.5+dd*.8):1.2}
+ else if(a.pet&&ow&&ow.rtop&&!ow.d){tx=ow.x-1.2;tz=ow.z;const dd=Math.hypot(tx-a.x,tz-a.z);sp=dd>3?Math.min(5,1.5+dd*.8):1.2}
+ else if(a.fol&&!me.dead){aDrop(a,me.x,me.z);return}
+ else if(a.pet&&ow&&!ow.d){aDrop(a,ow.x,ow.z);return}
+ else{a.wt-=dt;if(a.wt<=0){a.tx=-HX+(a.ri+.5)*CS+(Math.random()-.5)*7;a.tz=-HZ+(a.rj+.5)*CS+(Math.random()-.5)*7;a.wt=3+Math.random()*5}tx=a.tx;tz=a.tz;sp=a.dog?1.4:1.1}
+ aRoofWalk(a,tx,tz,sp,dt)}
 function animalCollide(){
- const push=(a,ox,oz,min)=>{let dx=a.x-ox,dz=a.z-oz,dd=Math.hypot(dx,dz);if(dd>=min)return 0;if(dd<.01){dx=Math.sin(me.ry);dz=Math.cos(me.ry);dd=1}const ux=dx/dd,uz=dz/dd,ov=min-dd,px=a.x,pz=a.z;a.x+=ux*ov;a.z+=uz*ov;col(a);return [ux,uz,ov-Math.hypot(a.x-px,a.z-pz)]};
+ const push=(a,ox,oz,min)=>{let dx=a.x-ox,dz=a.z-oz,dd=Math.hypot(dx,dz);if(dd>=min)return 0;if(dd<.01){dx=Math.sin(me.ry);dz=Math.cos(me.ry);dd=1}const ux=dx/dd,uz=dz/dd,ov=min-dd,px=a.x,pz=a.z;a.x+=ux*ov;a.z+=uz*ov;if(!a.roof)col(a);return [ux,uz,ov-Math.hypot(a.x-px,a.z-pz)]};
  for(const a of ANI){if(a.onS||a.hid)continue;const ra=a.dog?.5:.32;
-  for(const b of ANI){if(b===a||b.onS||b.id>=a.id)continue;const rb=b.dog?.5:.32,min=ra+rb,dx=a.x-b.x,dz=a.z-b.z,dd=Math.hypot(dx,dz);if(dd<min&&dd>.001){const ov=(min-dd)/2,ux=dx/dd,uz=dz/dd;a.x+=ux*ov;a.z+=uz*ov;b.x-=ux*ov;b.z-=uz*ov;col(a);col(b)}}
-  for(const q in others){const o=others[q];if(!o.bot||o.d||o.inH)continue;push(a,o.x,o.z,ra+.4)}}
+  for(const b of ANI){if(b===a||b.onS||b.hid||b.id>=a.id||Math.abs(a.y-b.y)>2.2)continue;const rb=b.dog?.5:.32,min=ra+rb,dx=a.x-b.x,dz=a.z-b.z,dd=Math.hypot(dx,dz);if(dd<min&&dd>.001){const ov=(min-dd)/2,ux=dx/dd,uz=dz/dd;a.x+=ux*ov;a.z+=uz*ov;b.x-=ux*ov;b.z-=uz*ov;if(!a.roof)col(a);if(!b.roof)col(b)}}
+  for(const q in others){const o=others[q];if(!o.bot||o.d||o.inH||Math.abs(a.y-(o.y||0))>2.2)continue;push(a,o.x,o.z,ra+.4)}}
  if(me.dead)return;
- for(const a of ANI){if(a.onS||a.hid)continue;const r=push(a,me.x,me.z,(a.dog?.5:.32)+.42);if(r&&r[2]>.02){me.x-=r[0]*r[2];me.z-=r[1]*r[2];col(me)}}}
+ for(const a of ANI){if(a.onS||a.hid||Math.abs(a.y-me.y)>2.2)continue;const r=push(a,me.x,me.z,(a.dog?.5:.32)+.42);if(r&&r[2]>.02){me.x-=r[0]*r[2];me.z-=r[1]*r[2];if(!me.roof)col(me)}}}
+
 function animalTick(dt,now,L,dm_){
  const fwd=[Math.sin(me.ry),Math.cos(me.ry)],rt=[fwd[1],-fwd[0]],kf=Math.max(0,(L+1)/7.5);let fi=0;
  for(const a of ANI){
@@ -535,7 +557,8 @@ function animalTick(dt,now,L,dm_){
    a.g.position.x+=(px-a.g.position.x)*k;a.g.position.y+=(py-a.g.position.y)*k;a.g.position.z+=(pz-a.g.position.z)*k;a.x=a.g.position.x;a.z=a.g.position.z;a.g.rotation.y=me.ry;a.sp=0;continue}
   if(a.fol&&dm>50){a.x=me.x-fwd[0]*3;a.z=me.z-fwd[1]*3}
   if(a.fol){a.loy-=dt;if(a.loy<=0||(a.nl&&Math.hypot(me.x-SHX,me.z-SHZ)<60)){a.fol=false;a.go=true;a.path=null;a.pt2=0}}
-  if(a.pet){const ob=others[a.owner];
+  if(a.roof||climbWant(a,dp,L)){roofLogic(a,dt,L)}
+  else if(a.pet){const ob=others[a.owner];
    if(!ob||ob.d){a.pet=false;a.owner=null;a.hid=false;a.g.visible=true}
    else if(ob.inH){a.hid=true;a.x=ob.x;a.z=ob.z;a.sp=0;a.snd-=dt*.6}
    else{if(a.hid){a.hid=false;a.x=ob.x+Math.sin(ob.ry+1.5)*1.2;a.z=ob.z+Math.cos(ob.ry+1.5)*1.2}
@@ -564,8 +587,8 @@ function animalTick(dt,now,L,dm_){
     else if(dp>.25){aMove(a,a.x,a.z+(Math.sign(a.z)||1)*12,2.6,dt,L,true)}
     else{a.wt-=dt;if(a.wt<=0){const an=Math.random()*6.28,r=6+Math.random()*8,tx=a.x+Math.cos(an)*r,tz=a.z+Math.sin(an)*r;if(Math.random()<.5||hh(tx,tz)||dep(tx,tz,L)>.15){a.tx=a.x;a.tz=a.z;a.wt=1+Math.random()*4}else{a.tx=tx;a.tz=tz;a.wt=r/(a.dog?1.5:1.2)+1}}
      aMove(a,a.tx,a.tz,a.dog?1.5:1.2,dt,L,false)}}}
-  if(dp>=.95&&Math.abs(a.z)>=RIV&&!a.home){const pa=dp*(1.2+2.2*kf)*pfar(a.z)*(a.sp>0?.25+.5*Math.max(0,-Math.sin(a.ry)):1);a.x-=pa*dt;col(a)}
-  a.y=Math.max(H(a.x,a.z),Sw-.3);a.g.position.set(a.x,a.y,a.z);a.g.rotation.y=a.ry;
+  if(dp>=.95&&Math.abs(a.z)>=RIV&&!a.home&&!a.roof){const pa=dp*(1.2+2.2*kf)*RB(a.z)*(a.sp>0?.25+.5*Math.max(0,-Math.sin(a.ry)):1);a.x-=pa*dt;col(a)}
+  a.y=a.roof?a.roofY:Math.max(H(a.x,a.z),Sw-.3);a.g.position.set(a.x,a.y,a.z);a.g.rotation.y=a.ry;
   a.ph+=dt*a.sp*4;const sw=a.sp>0?Math.sin(a.ph)*.7:0;a.legs[0].rotation.x=sw;a.legs[1].rotation.x=-sw;a.legs[2].rotation.x=-sw;a.legs[3].rotation.x=sw;a.t.rotation.z=Math.sin(now/180+a.ph)*(a.dog?.5:.25);a.g.visible=dm<160&&!a.hid}
  animalCollide();for(const a of ANI)if(!a.onS)a.g.position.set(a.x,a.g.position.y,a.z)}
 // ===== GIÓ LÀM CÂY ĐUNG ĐƯA (tính bằng CPU, thân nghiêng ít, tán lá lắc nhiều) =====
@@ -586,16 +609,50 @@ function treeTick(now){if(!TWm||now-twL<33)return;twL=now;if(!TWo)TWo=new THREE.
 function bridgeSp(o,ux,uz){if(!onBr(o.x,o.z))return 1;const wn=Math.min(1,(WW+2.2*Math.min(1,GT/T))/3.4);return .85+.15*(ux*.8+uz*.6)*wn}
 function bridgeShove(){const bs=[];for(const q in others){const o=others[q];if(o.bot&&!o.d&&!o.inH&&onBr(o.x,o.z))bs.push(o)}
  for(let i=0;i<bs.length;i++)for(let j=i+1;j<bs.length;j++){const a=bs[i],b=bs[j],dx=a.x-b.x,dz=a.z-b.z,dd=Math.hypot(dx,dz);if(dd<.9&&dd>.001){const ov=(.9-dd)/2*1.6,ux=dx/dd,uz=dz/dd;a.x+=ux*ov;a.z+=uz*ov;b.x-=ux*ov;b.z-=uz*ov}}}
+// ===== MÁI NHÀ: leo lên khi nước dâng cao, đi giữa các mái; dân cũng lên mái =====
+let nextRoof=420;
+const roofY=(i,j)=>Hg(-HX+(i+.5)*CS,-HZ+(j+.5)*CS)+HH[i*N+j];
+function roofMove(ox,oz){const ci=cix(me.x),cj=ciz(me.z);if(ci===me.ri&&cj===me.rj)return;
+ if(ci>=0&&cj>=0&&ci<NX&&cj<N&&HH[ci*N+cj]){const ry=roofY(ci,cj);if(ry-me.roofY<=2.5){me.ri=ci;me.rj=cj;me.roofY=ry;return}me.x=ox;me.z=oz;return}
+ me.roof=false}
+function tryClimb(dx,dz,d,L){const mv=Math.hypot(dx,dz);if(me.roof||me.dead||end||d<.95||mv<.3)return;
+ const ux=dx/mv,uz=dz/mv,px=me.x+ux*1.6,pz=me.z+uz*1.6,ci=cix(px),cj=ciz(pz);if(ci<0||cj<0||ci>=NX||cj>=N||!HH[ci*N+cj])return;
+ const ry=roofY(ci,cj),S=L-.013*Math.max(0,Math.abs(pz)-RIV);if(ry-S>2||ry-S<-.3)return;
+ const cx=-HX+(ci+.5)*CS,cz=-HZ+(cj+.5)*CS;me.roof=true;me.ri=ci;me.rj=cj;me.roofY=ry;me.x=px+(cx-px)*.35;me.z=pz+(cz-pz)*.35;me.tie=-1}
+function rWalk(o,R,tx,tz,sp,dt){const dx=tx-o.x,dz=tz-o.z,dd=Math.hypot(dx,dz);if(dd<.3)return;const st=Math.min(dd,sp*dt),nx=o.x+dx/dd*st,nz=o.z+dz/dd*st,ci=cix(nx),cj=ciz(nz);
+ if(ci!==R.i||cj!==R.j){if(ci<0||cj<0||ci>=NX||cj>=N||!HH[ci*N+cj])return;const ry=roofY(ci,cj);if(ry-R.ry>2.5)return;R.i=ci;R.j=cj;R.ry=ry}
+ o.x=nx;o.z=nz;o.ry=Math.atan2(dx,dz)}
+function dropOff(o,tx,tz){let dx=tx-o.x,dz=tz-o.z;const dd=Math.hypot(dx,dz)||1;dx/=dd;dz/=dd;let x=o.x,z=o.z;for(let i=0;i<14;i++){x+=dx*1.5;z+=dz*1.5;if(!hh(x,z))break}o.x=x;o.z=z}
+function roofDan(q,o,dt,L){const R=o.rtop,S=L-.013*Math.max(0,Math.abs(o.z)-RIV);o.y=R.ry;
+ if(R.flw){o.help=false;o.tr=false;
+  if(!me.roof||me.dead){o.rtop=null;dropOff(o,me.x,me.z);o.y=H(o.x,o.z);o.g.position.set(o.x,o.y,o.z);o.fol=0;o.seen=12;o.st='f';o.bt=8;return}
+  const fx=Math.sin(me.ry),fz=Math.cos(me.ry),tx=me.x-fx*1.6,tz=me.z-fz*1.6,d2=Math.hypot(tx-o.x,tz-o.z);rWalk(o,R,tx,tz,d2>2.5?Math.min(5.2,1.6+d2*.8):1.4,dt);o.y=R.ry;return}
+ o.help=true;o.tr=false;
+ R.chk-=dt;if(R.chk<=0){R.chk=.6;
+  if(S>R.ry-.9){let best=null;for(const[di,dj]of[[1,0],[-1,0],[0,1],[0,-1]]){const ni=R.i+di,nj=R.j+dj;if(ni<0||nj<0||ni>=NX||nj>=N||!HH[ni*N+nj])continue;const ry=roofY(ni,nj);if(ry>R.ry&&ry-R.ry<=2.5&&(!best||ry>best.ry))best={i:ni,j:nj,ry}}
+   if(best){R.i=best.i;R.j=best.j;R.ry=best.ry;o.x=-HX+(best.i+.5)*CS;o.z=-HZ+(best.j+.5)*CS}}}
+ const near=me.roof&&!me.dead&&Math.hypot(o.x-me.x,o.z-me.z)<3.2&&Math.abs(me.y-o.y)<2.5;if(near){R.pr=Math.min(1,R.pr+dt/R.dur);TPB=Math.max(TPB,R.pr)}else R.pr=Math.max(0,R.pr-dt/R.dur*.5);
+ if(R.pr>=1){R.flw=true;o.help=false;o.fol=0;o.seen=12}}
+function roofTick(tt,L){
+  for(const q in others){const o=others[q];if(!o.bot||!o.trap||!o.inH||o.d)continue;const i=cix(o.x),j=ciz(o.z);if(i<0||j<0||!HH[i*N+j])continue;
+  const ry=roofY(i,j),S=L-.013*Math.max(0,Math.abs(o.z)-RIV);if(S-Hg(o.x,o.z)>2.2&&S<ry-.3){o.rtop={i,j,ry,pr:0,dur:1.2,chk:0};o.trap=null;o.inH=false;o.help=true;o.x=-HX+(i+.5)*CS;o.z=-HZ+(j+.5)*CS;o.y=ry;o.g.position.set(o.x,ry,o.z)}}
+ if(tt>=nextRoof&&tt<T*.9){nextRoof=tt+50+Math.random()*50;
+  if(Object.values(others).filter(o=>o.bot&&o.rtop).length<2){let best=null;
+   for(const q in others){const o=others[q];if(!o.bot||o.d||o.s||o.inH||o.trap||o.rtop||LKS[q]||o.tr)continue;
+    const oi=cix(o.x),oj=ciz(o.z),db=Math.max(0,L-.013*Math.max(0,Math.abs(o.z)-RIV)-H(o.x,o.z));if(db<.9||Math.hypot(o.x-me.x,o.z-me.z)<25)continue;
+    for(let i=oi-3;i<=oi+3;i++)for(let j=oj-3;j<=oj+3;j++){if(i<0||j<0||i>=NX||j>=N||!HH[i*N+j]||(j>=20&&j<=27))continue;const ry=roofY(i,j),cx=-HX+(i+.5)*CS,cz=-HZ+(j+.5)*CS,S=L-.013*Math.max(0,Math.abs(cz)-RIV),d=Math.hypot(cx-o.x,cz-o.z);
+     if(ry-S<=2&&ry-S>=.3&&(!best||d<best.d))best={o,i,j,ry,cx,cz,d}}}
+   if(best){const o=best.o;o.rtop={i:best.i,j:best.j,ry:best.ry,pr:0,dur:1.2,chk:0};o.help=true;o.x=best.cx;o.z=best.cz;o.y=best.ry;o.g.position.set(o.x,best.ry,o.z);delete LKS[Object.keys(others).find(k=>others[k]===o)];radio(trapPlace(best.cx,best.cz).replace('kẹt trong','kêu cứu trên mái'))}}}}
 function loop(now){requestAnimationFrame(loop);const dtR=PA?0:Math.min(.05,(now-last)/1000),dt=dtR*(KS.st==='kiss'?.35:1);last=now;kissFrame(dtR);if(go&&!end)GT+=dt*TS;
- const tt=GT,L=-1+7.5*Math.pow(Math.min(1,tt/T),1.25),Sw=L-.013*Math.max(0,Math.abs(me.z)-RIV),d=Math.max(0,Sw-H(me.x,me.z)),k=Math.min(1,tt/T);
- GU=Math.pow(Math.max(0,Math.sin(tt/9)*Math.sin(tt/23+1)),2);WT+=dt;WW=(.5+1.1*k)*(1+.8*GU);treeTick(now);ringTick(dt,k);if(d>=.95)mapHP=Math.max(.4,mapHP-dt*.012);for(const l of LMK)if(l.light)l.light.visible=Math.floor(now/600)%2===0;radioTick(tt,now,dt,k,L);
- if(!end&&!me.dead){const inR=Math.abs(me.z)<RIV&&H(me.x,me.z)<0,pr=inR?Math.min(28,3.2*d):0,wl=d>=.95&&nw(me),fr_=clamp((Math.abs(me.z)-RIV)/60,0,1),sf=Math.max(inR&&!me.ring?.1:0,1-sl(d)*(me.ring?.2:1),wl?.5+.3*fr_:0)*(wl&&d<1.75?1.3:1);
+ const tt=GT,L=-1+7.5*Math.pow(Math.min(1,tt/T),1.25),Sw=L-.013*Math.max(0,Math.abs(me.z)-RIV),d=me.roof?0:Math.max(0,Sw-H(me.x,me.z)),k=Math.min(1,tt/T);
+ GU=Math.pow(Math.max(0,Math.sin(tt/9)*Math.sin(tt/23+1)),2);WT+=dt;WW=(.5+1.1*k)*(1+.8*GU);treeTick(now);ringTick(dt,k);roofTick(tt,L);if(d>=.95)mapHP=Math.max(.4,mapHP-dt*.012);for(const l of LMK)if(l.light)l.light.visible=Math.floor(now/600)%2===0;radioTick(tt,now,dt,k,L);
+ if(!end&&!me.dead){const inR=Math.abs(me.z)<RIV&&H(me.x,me.z)<0,pr=inR?Math.min(28,3.2*d):0,wl=d>=.95&&nw(me),fr_=clamp((Math.abs(me.z)-RIV)/60,0,1),sf=Math.max(inR&&!me.ring?.1:0,1-sl(d)*(me.ring?.2:1),wl?.5+.3*fr_:0,inR?0:.55*(1-RB(me.z))*(d>.3?1:0))*(wl&&d<1.75?1.3:1);
   let ix=BIG?0:jx+(keys.d?1:0)-(keys.a?1:0),iy=BIG?0:jy+(keys.w||keys.ArrowUp?1:0)-(keys.s_||keys.ArrowDown?1:0);
   const l=Math.hypot(ix,iy);if(l>1){ix/=l;iy/=l}
   const f=[Math.sin(yaw),Math.cos(yaw)],r=[-f[1],f[0]],dx=f[0]*iy+r[0]*ix,dz=f[1]*iy+r[1]*ix;
-  const mvm=Math.min(1,Math.hypot(dx,dz)),mfp=inR?1:1-.75*mvm+.5*mvm*Math.max(0,-dx/(Math.hypot(dx,dz)||1)),push=(inR?pr:d<.95?0:d*(1.2+2.2*k)*pfar(me.z)*(wl?.45-.3*fr_:1))*((me.tie>=0||LKS[id])?.4:1)*mfp;
-  const bwf=onBr(me.x,me.z)?Math.min(3.4,WW+2.2*k):0,bwx=(bwf&&me.x>bx+3.6)?0:.8*bwf,bwz=.6*bwf;
-  me.x=clamp(me.x+((inR&&!me.ring?Math.min(0,dx):dx)*SPD*sf-push+bwx)*dt,-399,399);me.z=clamp(me.z+(dz*SPD*sf+bwz)*dt,-zl(me.x)+2,zl(me.x)-2);if(d>=1.2&&!inR&&!wl&&Math.abs(me.z)>RIV)me.z-=Math.sign(me.z)*push*.35*dt;col(me);colT(me);for(const q in others){const o=others[q];if(o.d||o.s||o.inH)continue;const dx_=me.x-o.g.position.x,dz_=me.z-o.g.position.z,dd_=Math.hypot(dx_,dz_);if(dd_<1&&dd_>.001){const pn=(1-dd_)/2;me.x+=dx_/dd_*pn;me.z+=dz_/dd_*pn;if(o.bot){o.x-=dx_/dd_*pn;o.z-=dz_/dd_*pn}}}
+  const mvm=Math.min(1,Math.hypot(dx,dz)),mfp=inR?1:1-.75*mvm+.5*mvm*Math.max(0,-dx/(Math.hypot(dx,dz)||1)),push=(inR?pr:d<.95?0:d*(1.2+2.2*k)*RB(me.z)*(wl?.45-.3*fr_:1))*((me.tie>=0||LKS[id])?.4:1)*mfp;
+  const bwf=onBr(me.x,me.z)?Math.min(3.4,WW+2.2*k):0,bwx=(bwf&&me.x>bx+3.6)?0:.8*bwf,bwz=.6*bwf,rwf=me.roof?Math.min(5,(WW+2.2*k)*clamp((me.roofY-Hg(me.x,me.z))/5,.4,2)):0;
+  const ox0=me.x,oz0=me.z;me.x=clamp(me.x+((inR&&!me.ring?Math.min(0,dx):dx)*SPD*sf-push+bwx+.8*rwf)*dt,-399,399);me.z=clamp(me.z+(dz*SPD*sf+bwz+.6*rwf)*dt,-zl(me.x)+2,zl(me.x)-2);if(d>=1.2&&!inR&&!wl&&Math.abs(me.z)>RIV)me.z-=Math.sign(me.z)*push*.35*dt;if(me.roof)roofMove(ox0,oz0);else{col(me);colT(me);tryClimb(dx,dz,d,L)}for(const q in others){const o=others[q];if(o.d||o.s||o.inH)continue;const dx_=me.x-o.g.position.x,dz_=me.z-o.g.position.z,dd_=Math.hypot(dx_,dz_);if(dd_<1&&dd_>.001){const pn=(1-dd_)/2;me.x+=dx_/dd_*pn;me.z+=dz_/dd_*pn;if(o.bot){o.x-=dx_/dd_*pn;o.z-=dz_/dd_*pn}}}
   if(me.tie>=0){const t=TR2[me.tie],ex=t.x-me.x,ez=t.z-me.z,dd=Math.hypot(ex,ez)||1;
    if((inR||d>=1.2)&&l>.1&&dx*ex+dz*ez>.3*dd*Math.hypot(dx,dz)){const pw=1.5;me.x+=ex/dd*pw*dt;me.z+=ez/dd*pw*dt}
    if(dd>RL){me.x=t.x-ex/dd*RL;me.z=t.z-ez/dd*RL}}
@@ -603,12 +660,12 @@ function loop(now){requestAnimationFrame(loop);const dtR=PA?0:Math.min(.05,(now-
   for(const bb of Object.keys(LKS)){if(LKS[bb]===id&&others[bb]&&LKT[bb]==null){const o=others[bb],ex=o.g.position.x-me.x,ez=o.g.position.z-me.z,dd=Math.hypot(ex,ez);if(dd>RLEN){me.x=o.g.position.x-ex/dd*RLEN;me.z=o.g.position.z-ez/dd*RLEN}}}
   if(LKS[id]&&LKT[id]==null&&others[LKS[id]]){const A=others[LKS[id]],ex=A.g.position.x-me.x,ez=A.g.position.z-me.z,dd=Math.hypot(ex,ez);if(dd>3&&!A.f){const sp=5+((l>.1&&dx*ex+dz*ez>.3*dd*Math.hypot(dx,dz))?1.5:0);me.x+=ex/dd*sp*dt;me.z+=ez/dd*sp*dt;col(me);colT(me)}}
   if(l>.1)me.ry=Math.atan2(dx,dz);
-  me.fl=d>=1.2;me.dr=d>=1.2?Math.max(0,me.dr-dt):Math.min(180,me.dr+dt*.5);if(me.dr<=0||me.x<-396)die();
+  me.fl=d>=1.2;if(me.x<-396)die();
   for(const p of PK){if(p.m.visible&&!me.ring&&Math.hypot(p.x-me.x,p.z-me.z)<3.5){p.m.visible=false;me.ring=true;me.took=true}}
   {const ins=Math.hypot(me.x-385,me.z-150)<36;if(ins&&!me.arr){me.arr=true;for(const a of ANI)if(a.fol&&a.dog&&Math.random()<.85){a.loy=1e9;a.nl=false}say('Bạn đã tới nơi an toàn',3000);if(!FLH){FLH=true;FLT=true;$('fb').style.display='block';radio('Bạn được trang bị một chiếc đèn pin. Bấm 🔦 (hoặc phím F) để bật hoặc tắt.')}}me.s=ins}}
  if(!end&&!me.dead){const bs_=Object.values(others).filter(o=>o.bot);if(bs_.length&&bs_.every(o=>o.s))finish('Bạn đã thành công, mọi người đều an toàn');else if(bs_.length&&bs_.every(o=>o.s||o.d))finish('Không còn ai cần cứu nữa')}
  if(tt>GAME_T&&!end)finish(endMsg());
- me.y+=((d>=1.2?Sw-1.2:H(me.x,me.z))-me.y)*Math.min(1,dt*12);me.g.position.set(me.x,me.y,me.z);me.g.rotation.y=me.ry;Lw=L;setRope(me.rope,me.x,me.y,me.z,me.tie);ringUp(me.g,me.ring,me.fl);if(AIM&&(!me.ring||me.dead||FL||end||me.tie>=0)){AIM=false;aimHide()}BT=me.ring?(AIM?aimFrame(dt):bestT()):null;if(!AIM)aimHide();me.mk.visible=false;{const la=LKS[id],A=la&&LKT[id]==null&&others[la]?others[la].g.position:null;if(A)setLine(me.lrope,A.x,A.y+1.2,A.z,me.g.position.x,me.g.position.y+1.2,me.g.position.z);else me.lrope.visible=false}
+ me.y+=((me.roof?me.roofY:(d>=1.2?Sw-1.2:H(me.x,me.z)))-me.y)*Math.min(1,dt*12);me.g.position.set(me.x,me.y,me.z);me.g.rotation.y=me.ry;Lw=L;setRope(me.rope,me.x,me.y,me.z,me.tie);ringUp(me.g,me.ring,me.fl);if(AIM&&(!me.ring||me.dead||FL||end||me.tie>=0)){AIM=false;aimHide()}BT=me.ring?(AIM?aimFrame(dt):bestT()):null;if(!AIM)aimHide();me.mk.visible=false;{const la=LKS[id],A=la&&LKT[id]==null&&others[la]?others[la].g.position:null;if(A)setLine(me.lrope,A.x,A.y+1.2,A.z,me.g.position.x,me.g.position.y+1.2,me.g.position.z);else me.lrope.visible=false}
  for(const o of PK)o.m.position.y=o.gy+.1*Math.sin(now/400+o.x);
  for(const q in others){const o=others[q];if(o.lx!=null){o.vx=(o.vx||0)*.8+((o.g.position.x-o.lx)/Math.max(dt,.001))*.2;o.vz=(o.vz||0)*.8+((o.g.position.z-o.lz)/Math.max(dt,.001))*.2}o.lx=o.g.position.x;o.lz=o.g.position.z}
  if(FL){FL.t+=dt;let fx,fy,fz,hit=null;
@@ -628,15 +685,15 @@ function loop(now){requestAnimationFrame(loop);const dtR=PA?0:Math.min(.05,(now-
  for(const q in others)tireFx(others[q],now);
  {const wp=water.geometry.attributes.position;for(let v=0;v<wp.count;v++)wp.setY(v,L-.013*Math.max(0,Math.abs(wp.getZ(v))-RIV));wp.needsUpdate=true}fog.density=(.018+.051*k)*(1+.5*GU)*(FLT&&FLH?.7:1);fog.color.copy(C1).lerp(C2,k);sc.background.copy(fog.color);
  const c=me.dead?(Object.values(others).find(o=>!o.d)||me):me;if(AIM){rtn=false;lookT=0}else if(rtn){pitch=Math.max(-.4,pitch-dt*1.2);if(pitch<=-.38){rtn=false;lookT=0}}else if(pitch>0){lookT+=dt;if(lookT>=3)rtn=true}else lookT=0;
- const co=Math.cos(pitch),sn=Math.sin(pitch),Rd=7;let bd=Rd*co;for(let q=1;q<=bd;q++){if(hh(c.x-Math.sin(yaw)*q,c.z-Math.cos(yaw)*q)>2){bd=Math.max(1.5,q-1);break}}
+ const co=Math.cos(pitch),sn=Math.sin(pitch),Rd=7;let bd=Rd*co;for(let q=1;q<=bd;q++){if(!me.roof&&hh(c.x-Math.sin(yaw)*q,c.z-Math.cos(yaw)*q)>2){bd=Math.max(1.5,q-1);break}}
  const cx_=c.x-Math.sin(yaw)*bd,cz_=c.z-Math.cos(yaw)*bd,cy_=Math.max(c.y+1.3-sn*Rd,H(cx_,cz_)+.6);
  cam.position.set(cx_,cy_,cz_);cam.lookAt(cx_+Math.sin(yaw)*co*10,cy_+sn*10,cz_+Math.cos(yaw)*co*10);ren.render(sc,cam);
  rx.clearRect(0,0,rc.width,rc.height);rx.fillStyle=`rgba(150,165,178,${(.05+.2*k)*1.5})`;rx.fillRect(0,0,rc.width,rc.height);
  rx.strokeStyle=`rgba(210,225,240,${Math.min(.85,(.15+.35*k)*1.4)})`;rx.lineWidth=1.2;rx.beginPath();const n=(60+600*k)*(1+Math.max(0,pitch)*1.2);
- for(let i=0;i<n;i++){const x=Math.random()*rc.width,y=Math.random()*rc.height;rx.moveTo(x,y);rx.lineTo(x-5-30*GU,y+16+10*k)}rx.stroke();if(me.dr<180){rx.fillStyle=`rgba(10,50,110,${(1-me.dr/180)*.55})`;rx.fillRect(0,0,rc.width,rc.height)}
+ for(let i=0;i<n;i++){const x=Math.random()*rc.width,y=Math.random()*rc.height;rx.moveTo(x,y);rx.lineTo(x-5-30*GU,y+16+10*k)}rx.stroke();{const w=clamp((-340-me.x)/55,0,1);if(w>0){rx.fillStyle=`rgba(10,50,110,${w*.55})`;rx.fillRect(0,0,rc.width,rc.height)}}
  if(AC){GN.rain.gain.value=.04+.4*k;GN.wind.gain.value=.1+.5*k+.35*GU;GN.riv.gain.value=.5*clamp(1-(Math.abs(me.z)-RIV)/50,0,1)}
  if(AC&&GN.sir){let v=0;if(tt>=120){const dx=385-me.x,dz=150-me.z,dd=Math.hypot(dx,dz)||1;v=(()=>{const ph=tt%120;return ph<14?Math.min(1,ph/2)*Math.min(1,(14-ph)/3):0})()*.22*Math.pow(Math.max(0,1-dd/650),1.5);if(GN.pan)GN.pan.pan.value=clamp((-dx*Math.cos(yaw)+dz*Math.sin(yaw))/dd)}GN.sir.gain.value=v}
- if(AC){let o=null,bq=1e9;for(const q in others){const p=others[q];if(p.trap&&p.inH&&!p.d){const d_=Math.hypot(p.x-me.x,p.z-me.z);if(d_<bq){bq=d_;o=p}}}if(o){const dx=o.x-me.x,dz=o.z-me.z,dd=Math.hypot(dx,dz)||1;if(now-cryT>3500&&dd<260){cryT=now;cry(.18*Math.pow(1-dd/260,1.2),clamp((-dx*Math.cos(yaw)+dz*Math.sin(yaw))/dd))}}}
+ if(AC){let o=null,bq=1e9;for(const q in others){const p=others[q];if(((p.trap&&p.inH)||(p.rtop&&!p.rtop.flw))&&!p.d){const d_=Math.hypot(p.x-me.x,p.z-me.z);if(d_<bq){bq=d_;o=p}}}if(o){const dx=o.x-me.x,dz=o.z-me.z,dd=Math.hypot(dx,dz)||1;if(now-cryT>3500&&dd<260){cryT=now;cry(.18*Math.pow(1-dd/260,1.2),clamp((-dx*Math.cos(yaw)+dz*Math.sin(yaw))/dd))}}}
  if(mapOn&&now-lm>200){lm=now;drawMap()}
  $('rp').style.display=canTie()?'block':'none';$('rt').style.display=canRet()?'block':'none';$('th').style.display=(me.ring&&!me.dead)?'block':'none';$('rl').style.display=(Object.keys(LKS).some(b=>b===id||LKS[b]===id)||canUntie())?'block':'none';$('hud').innerHTML=`🕖 ${clk(tt)} · 💧 ${d.toFixed(1)}m${botHud()}`;
 }
